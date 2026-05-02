@@ -1,0 +1,179 @@
+// MARK: - App
+"app_name" = "KadiTiri";
+
+// MARK: - Onboarding
+"txt_how_to_play" = "How to Play";
+"txt_onboarding_screen_title" = "Welcome to KadiTiri!";
+"txt_onboarding_screen_subtitle" = "The goal is to win rounds, collect point cards, and help your team score enough points to meet its bid.";
+"txt_next" = "Next";
+"txt_skip" = "Skip";
+"txt_onboarding_points_screen_title" = "Know Your Points";
+"txt_onboarding_points_screen_subtitle" = "Only some cards have point values. Winning rounds with these cards is how you score.";
+"txt_onboarding_bidding_screen_title" = "Making a Bid";
+"txt_onboarding_bidding_screen_subtitle" = "Players take turns bidding on the total points they believe their team can collect. The highest bidder wins the bid and gets to lead.";
+"txt_onboarding_bid_winner_title" = "Bid Winner's Power";
+"txt_onboarding_bid_winner_subtitle" = "The bid winner chooses a Trump Suit (the most powerful suit) and secretly calls for Friends by naming specific cards (e.g., 'First Ace of Spades').";
+"txt_onboarding_play_round_title" = "Playing the Cards";
+"txt_onboarding_play_round_subtitle" = "You must follow the suit of the first card played in a round. If you don't have one, you can play a powerful Trump card to try and win the round.";
+"txt_onboarding_play_round_information" = "First card played was of Heart but last player didn't had any heart card and decided to play the trump and wins the round";
+"txt_let_s_play" = "Let's Play!";
+"txt_onboarding_win_condition_title" = "Winning the Game";
+"txt_onboarding_win_condition_subtitle" = "At the end, points are tallied. If the Bidder's team scores equal to or more than their bid, they win! Otherwise, the non-bidding team wins.";
+"txt_onboarding_win_content_bid" = "Bid: 160";
+"txt_onboarding_points_screen_card_points_title" = "%d points %@";
+
+// MARK: - Home
+"txt_home_title" = "Welcome to Kadi Tiri";
+"txt_enter_username" = "Enter Username";
+"txt_new_room" = "New Room";
+"txt_enter_room_code" = "Enter Room Code";
+"txt_join_room" = "Join Room";
+"txt_start_game" = "Start Game";
+"txt_room_code" = "Room Code";
+"txt_participants_count" = "Participants (%d)";
+"txt_waiting_for_host_to_start" = "Waiting for host to start…";
+"txt_leave_room" = "Leave Room";
+"txt_host_you" = "Host (You)";
+"txt_host" = "Host";
+"txt_you" = "You";
+"txt_room_and_code" = "Room: %@";
+"txt_host_and_name" = "Host: %@";
+"txt_need_at_least_4_players_to_start" = "Need at least 4 players to start";
+"txt_room_code_is_empty" = "Room code is empty";
+"txt_no_rooms_available" = "No rooms available to join!";
+"txt_search_by_room_or_host" = "Search by room or host";
+"txt_all_available_rooms_to_join" = "All available rooms to join";
+"txt_all_joined_rooms" = "All joined rooms";
+"txt_no_rooms_joined" = "You haven't joined any room yet!";
+"txt_open_rooms" = "Open rooms";
+"txt_rooms" = "Rooms";
+"txt_plus" = "+";
+"txt_history" = "History";
+
+// MARK: - Waiting lobby
+"txt_waiting_for_host_to_setup_game" = "Waiting for host to setup game…";
+"txt_you_can_check_your_cards_below" = "You can check your cards below";
+
+// MARK: - Game table
+"txt_trump" = "Trump:";
+"txt_your_turn" = "Your Turn";
+"txt_players_turn" = "%@'s Turn";
+"txt_table_empty" = "Table Empty";
+"txt_your_hand" = "Your Hand";
+"lbl_card_lift" = "card_lift";
+"txt_winner" = "Winner!";
+"txt_player_won_this_round" = "%@ won this round!";
+"txt_highest_bidder" = "Bidder: %@";
+"txt_not_your_turn" = "Not your turn!";
+"txt_you_must_follow_suit" = "You must follow suit!";
+"txt_my_score" = "My Score: %d";
+"txt_score" = "Score: %d";
+"txt_question_mark" = "?";
+"txt_game_details" = "Game Details";
+
+// MARK: - Bidding
+"txt_bidding_phase" = "Bidding Phase";
+"txt_current_bid" = "Current Bid: %d";
+"txt_bidder" = "Bidder: %@";
+"txt_you_have_passed_for_this_round" = "You have passed for this round.";
+"txt_your_bid_max" = "Your Bid (Max: %d)";
+"txt_place_bid" = "Place Bid";
+"txt_pass" = "Pass";
+"txt_waiting_for_players_to_bid" = "Waiting for players to bid…";
+"txt_please_enter_a_valid_bid" = "Please enter a valid bid";
+"txt_bid_must_be_higher_than" = "Bid must be higher than %d";
+"txt_bid_must_be_a_multiple_of_5" = "Bid must be a multiple of 5";
+"txt_you_cannot_bid_again" = "You cannot bid again";
+"txt_bid_cannot_exceed_max_bid" = "Bid cannot exceed %d";
+
+// MARK: - Trump selection
+"txt_waiting_for_to_select_trump_and_friends" = "Waiting for %@ to select trump and friends…";
+"txt_select_trump_suit" = "Select Trump Suit";
+"txt_select_first_player" = "Select First Player";
+"txt_start_round" = "Start Round";
+"txt_select_friends" = "Select Friends (%d)";
+"txt_friend_nth" = "Friend %d";
+"txt_friends_count" = "Friends: %d";
+"txt_bonus_friend_threshold" = "Bonus friend at: %d";
+"txt_friends" = "Friends:";
+
+// MARK: - Voting
+"txt_voting_phase" = "Voting Phase";
+"txt_all_players_passed" = "All players passed without bidding.\nWhat would you like to do?";
+"txt_votes_cast" = "Votes: %d / %d";
+"txt_reshuffle" = "Reshuffle";
+"txt_bid_with_current_cards" = "Re-Bid";
+"txt_waiting_for_other_votes" = "Your vote has been cast.\nWaiting for other players…";
+"txt_voted_to_bid" = "%@ voted to bid with current cards";
+"txt_players_remaining" = "%d of %d players remaining";
+
+// MARK: - Results
+"txt_game_over" = "Game Over!";
+"txt_final_standings" = "Final Standings";
+"txt_player_pts" = "%d pts";
+"txt_team_bidder" = "Bidder Team";
+"txt_team_non_bidder" = "Non-Bidder Team";
+"txt_team_won" = "%@ Won!";
+"txt_team_score" = "Team Score: %d";
+"txt_bid_target" = "Bid Target: %d";
+"txt_original_bid" = "Original bid: %d";
+"txt_unknown_friend" = "Unknown";
+"txt_bidder_team_score" = "Bidder Team Score: ";
+
+// MARK: - Voice communications
+"txt_voice_comms" = "Voice Communications";
+"txt_send_a_message" = "Send a message";
+"txt_language" = "Language";
+"txt_voice_pitch" = "Voice pitch";
+"txt_voice_rate" = "Voice rate";
+"txt_select_character_voice" = "Select Character / Voice";
+"txt_test_voice_message" = "Hello!";
+"txt_voice_type" = "Voice %d";
+
+// MARK: - Auth
+"txt_username" = "Username";
+"txt_email" = "Email";
+"txt_password" = "Password";
+"btn_login" = "Login";
+"txt_don_t_have_an_account_sign_up" = "Don't have an account? Sign up";
+"btn_sign_up" = "Sign up";
+"txt_already_have_an_account_login" = "Already have an account? Login";
+"txt_welcome_back" = "Welcome Back!";
+"txt_log_in_to_continue_your_card_game_adventure" = "Log in to continue your card game adventure.";
+"txt_create_an_account" = "Create an account";
+"txt_join_the_community_and_start_playing" = "Join the community and start playing!";
+"email_not_valid" = "Email is not valid";
+"password_too_short" = "Password should be at least 4 characters";
+"txt_login_successful" = "Login successful!";
+"txt_signup_successful" = "Signup successful!";
+"username_empty" = "Username cannot be empty";
+"txt_password_reset_email_sent" = "Password reset email sent to registered email";
+"txt_forgot_password" = "Forgot password?";
+"txt_forgot_password_dialog_message" = "Do you want to get a password reset link to your registered email?";
+"txt_please_enter_valid_email_to_continue" = "Please enter valid email to continue";
+"txt_reset_password" = "Reset password";
+
+// MARK: - Profile
+"txt_save" = "Save";
+"txt_logout" = "Logout";
+"txt_select_an_image" = "Select an Image";
+"txt_profile" = "Profile";
+"txt_log_out_title" = "Logout";
+"txt_log_out_message" = "Are you sure you want to logout of the application?";
+
+// MARK: - Room dialogs
+"error_create_room" = "Please enter valid username";
+"error_duplicate_friend_cards" = "You cannot select the same friend card twice";
+"txt_confirm" = "Confirm";
+"txt_cancel" = "Cancel";
+"txt_join_room_title" = "Join room?";
+"txt_join_room_message" = "Are you sure you want to join this room?";
+"txt_join_room_sub_message" = "Room code: %@";
+
+// MARK: - No internet
+"no_internet_title" = "No Connection";
+"no_internet_description" = "Please check your internet connection and restart the app to continue playing.";
+"btn_exit" = "Exit";
+
+// MARK: - Update required
+"txt_update_required_to_continue_playing" = "Update required to continue playing";

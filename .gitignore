@@ -1,0 +1,103 @@
+# ============================================================
+# KadiTiri iOS — .gitignore
+# ============================================================
+
+# MARK: - Xcode
+
+# Build products
+build/
+DerivedData/
+*.o
+*.d
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Xcode user-specific settings (each dev has their own)
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.xcscmblueprint
+
+# Xcode workspace sheets (auto-generated)
+*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+*.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+
+# Playground files
+timeline.xctimeline
+playground.xcworkspace
+
+# MARK: - Swift Package Manager
+
+# Resolved package graph — commit this so teammates get exact same deps
+# Uncomment the line below ONLY if you do NOT want to lock dep versions:
+# Package.resolved
+
+# Build artefacts (never commit)
+.build/
+.swiftpm/
+
+# MARK: - CocoaPods (not used, but just in case)
+Pods/
+*.xcworkspace
+!default.xcworkspace
+
+# MARK: - Firebase
+
+# ⚠️  CRITICAL — never commit these files — they contain your Firebase project credentials
+GoogleService-Info.plist
+
+# MARK: - Sensitive / environment files
+
+# API keys, secrets, environment configs
+*.env
+*.env.local
+Secrets.swift
+APIKeys.swift
+Config.swift
+
+# MARK: - macOS system files
+
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+.AppleDouble
+.LSOverride
+Icon
+
+# MARK: - Fastlane (if added later)
+
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# MARK: - Testing
+
+# Code coverage
+*.gcno
+*.gcda
+*.lcov
+coverage/
+
+# MARK: - CI / CD
+
+# Xcode Cloud / GitHub Actions artefacts
+*.xcarchive
+*.mobileprovision
+*.p12
+*.cer
+*.certSigningRequest
+
+# MARK: - Misc
+
+*.log
+*.tmp
+*.swp
+*~
