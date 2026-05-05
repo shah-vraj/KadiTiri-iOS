@@ -121,6 +121,14 @@ extension AlertDialogData {
                 subMessage: email,
                 onConfirmAction: onForgotPassword
             )
+
+        case .deleteAccount(let email, let onDelete):
+            return AlertDialogData(
+                title: AppStrings.deleteAccountTitle,
+                message: AppStrings.deleteAccountMessage,
+                subMessage: email,
+                onConfirmAction: onDelete
+            )
         }
     }
 }

@@ -156,10 +156,13 @@
 // MARK: - Profile
 "txt_save" = "Save";
 "txt_logout" = "Logout";
+"txt_delete_account" = "Delete Account";
 "txt_select_an_image" = "Select an Image";
 "txt_profile" = "Profile";
 "txt_log_out_title" = "Logout";
 "txt_log_out_message" = "Are you sure you want to logout of the application?";
+"txt_delete_account_title" = "Delete Account";
+"txt_delete_account_message" = "Are you sure you want to permanently delete your account? This action cannot be undone.";
 
 // MARK: - Room dialogs
 "error_create_room" = "Please enter valid username";

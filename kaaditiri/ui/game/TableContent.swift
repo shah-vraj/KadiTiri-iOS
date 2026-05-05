@@ -84,7 +84,7 @@ struct TableContent: View {
                                         }
 
                                         Text(player.username)
-                                            .font(.kadiLabelSmall)
+                                            .font(.kadiBodyMedium)
                                             .fontWeight(.bold)
                                             .foregroundStyle(.appOnPrimary)
                                             .opacity(player.username == currentUsername ? 1.0 : 0.5)
@@ -97,8 +97,10 @@ struct TableContent: View {
                         }
                         .onChange(of: uiState.currentGameWithPlayer.count) { _, count in
                             withAnimation {
-                                if count > 0, let last = roundPlayerOrder.last {
-                                    proxy.scrollTo(last.userId, anchor: .center)
+                                if count > 0,
+                                    let lastPlayedUserId = uiState.currentGameWithPlayer.last?.0
+                                {
+                                    proxy.scrollTo(lastPlayedUserId, anchor: .center)
                                 } else if let first = roundPlayerOrder.first {
                                     proxy.scrollTo(first.userId, anchor: .leading)
                                 }

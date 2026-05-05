@@ -24,6 +24,15 @@ enum Suit: String, CaseIterable, Codable {
         case .clubs, .spades: return .blackSuit
         }
     }
+    
+    var order: Int {
+        switch self {
+        case .hearts: return 0
+        case .diamonds: return 1
+        case .clubs: return 2
+        case .spades: return 3
+        }
+    }
 
     var name: String { rawValue }
 
