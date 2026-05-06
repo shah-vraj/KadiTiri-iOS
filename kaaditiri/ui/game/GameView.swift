@@ -6,6 +6,7 @@ import SwiftUI
 struct GameView: View {
 
     @ObservedObject var viewModel: MainViewModel
+    @EnvironmentObject private var keyboardObserver: KeyboardObserver
     @State var myScore: Int
     @State private var isShowingGameInfo = false
 
@@ -50,28 +51,32 @@ struct GameView: View {
                         CenterContent(uiState: viewModel.uiState, viewModel: viewModel)
                             .padding(.top, 8)
 
-                        GameScreenBottomBar(
-                            cards: sortedHand,
-                            score: myScore,
-                            viewModel: viewModel
-                        )
-                        .frame(maxWidth: .infinity)
+                        if !keyboardObserver.isVisible {
+                            GameScreenBottomBar(
+                                cards: sortedHand,
+                                score: myScore,
+                                viewModel: viewModel
+                            )
+                            .frame(maxWidth: .infinity)
+                        }
                     }
                     .padding(.bottom, 16)
                 }
             }
 
-            Button {
-                viewModel.shouldShowCommsDialog(true)
-            } label: {
-                Image(systemName: "message.fill")
-                    .foregroundStyle(.appOnPrimary)
-                    .padding(16)
-                    .background(.appSecondary)
-                    .clipShape(Circle())
-                    .shadow(radius: 6)
+            if !keyboardObserver.isVisible {
+                Button {
+                    viewModel.shouldShowCommsDialog(true)
+                } label: {
+                    Image(systemName: "message.fill")
+                        .foregroundStyle(.appOnPrimary)
+                        .padding(16)
+                        .background(.appSecondary)
+                        .clipShape(Circle())
+                        .shadow(radius: 6)
+                }
+                .padding(16)
             }
-            .padding(16)
         }
         .handleToast(viewModel: viewModel)
         .overlay(alignment: .center) {

@@ -19,6 +19,7 @@ struct AppStrings {
     static let howToPlay = R.string.localizable.txt_how_to_play()
     static let confirm = R.string.localizable.txt_confirm()
     static let cancel = R.string.localizable.txt_cancel()
+    static let done = R.string.localizable.txt_done()
 
     /// Onboarding
     static let onboardingTitle = R.string.localizable.txt_onboarding_screen_title()

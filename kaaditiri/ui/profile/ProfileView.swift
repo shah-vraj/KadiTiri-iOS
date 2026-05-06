@@ -217,6 +217,8 @@ struct ProfileView: View {
             )
             isShowingForgotPasswordDialog = false
         }
+        .keyboardDismissToolbar()
+        .dismissKeyboardOnTap()
     }
 }
 

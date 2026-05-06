@@ -86,6 +86,8 @@ struct BiddingContent: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .keyboardDismissToolbar()
+        .dismissKeyboardOnTap()
     }
 }
 

@@ -8,6 +8,7 @@ struct AppRootView: View {
     @StateObject private var mainViewModel = Container.shared.mainViewModel()
     @StateObject private var profileViewModel = Container.shared.profileViewModel()
     @StateObject private var authViewModel = Container.shared.authViewModel()
+    @StateObject private var keyboardObserver = KeyboardObserver()
     @State private var path: [Route] = []
     @State private var rootRoute: Route = .splash
 
@@ -23,6 +24,7 @@ struct AppRootView: View {
                     screenView(for: route)
                 }
         }
+        .environmentObject(keyboardObserver)
         .handleToast(viewModel: authViewModel)
         .onChange(of: mainViewModel.uiState.state) { _, state in
             guard scenePhase == .active else { return }
