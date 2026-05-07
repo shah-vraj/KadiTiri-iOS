@@ -74,6 +74,8 @@ extension View {
                     title: dialogData.title,
                     message: dialogData.message,
                     subMessage: dialogData.subMessage,
+                    confirmButtonText: dialogData.confirmButtonText,
+                    cancelButtonText: dialogData.cancelButtonText,
                     onConfirm: {
                         dialogData.onConfirmAction()
                         data.wrappedValue = nil

@@ -170,6 +170,11 @@
 "txt_confirm" = "Confirm";
 "txt_cancel" = "Cancel";
 "txt_done" = "Done";
+"txt_update_available" = "Update Available";
+"txt_update_available_message" = "Please update to newer version of KadiTiri for better compatibility.";
+"txt_new_version_available" = "Latest version: %@";
+"txt_later" = "Later";
+"btn_update_now" = "Update Now";
 "txt_join_room_title" = "Join room?";
 "txt_join_room_message" = "Are you sure you want to join this room?";
 "txt_join_room_sub_message" = "Room code: %@";

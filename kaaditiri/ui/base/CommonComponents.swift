@@ -166,6 +166,8 @@ extension AlertDialogData {
                 title: AppStrings.joinRoomTitle,
                 message: AppStrings.joinRoomMessage,
                 subMessage: AppStrings.joinRoomSubMessage(roomCode),
+                confirmButtonText: AppStrings.confirm,
+                cancelButtonText: AppStrings.cancel,
                 onConfirmAction: onJoin
             )
 
@@ -174,6 +176,8 @@ extension AlertDialogData {
                 title: AppStrings.logoutTitle,
                 message: AppStrings.logoutMessage,
                 subMessage: "",
+                confirmButtonText: AppStrings.confirm,
+                cancelButtonText: AppStrings.cancel,
                 onConfirmAction: onLogout
             )
 
@@ -182,6 +186,8 @@ extension AlertDialogData {
                 title: AppStrings.forgotPassword,
                 message: AppStrings.forgotPasswordDialogMessage,
                 subMessage: email,
+                confirmButtonText: AppStrings.confirm,
+                cancelButtonText: AppStrings.cancel,
                 onConfirmAction: onForgotPassword
             )
 
@@ -190,7 +196,18 @@ extension AlertDialogData {
                 title: AppStrings.deleteAccountTitle,
                 message: AppStrings.deleteAccountMessage,
                 subMessage: email,
+                confirmButtonText: AppStrings.confirm,
+                cancelButtonText: AppStrings.cancel,
                 onConfirmAction: onDelete
+            )
+        case .updateAvailable(let version, let onUpdate):
+            return AlertDialogData(
+                title: AppStrings.updateAvailable,
+                message: AppStrings.updateAvailableMessage,
+                subMessage: AppStrings.newVersionAvailable(version),
+                confirmButtonText: AppStrings.updateNow,
+                cancelButtonText: AppStrings.later,
+                onConfirmAction: onUpdate
             )
         }
     }

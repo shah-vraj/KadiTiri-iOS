@@ -20,6 +20,10 @@ struct AppStrings {
     static let confirm = R.string.localizable.txt_confirm()
     static let cancel = R.string.localizable.txt_cancel()
     static let done = R.string.localizable.txt_done()
+    static let updateAvailable = R.string.localizable.txt_update_available()
+    static let updateAvailableMessage = R.string.localizable.txt_update_available_message()
+    static let later = R.string.localizable.txt_later()
+    static let updateNow = R.string.localizable.btn_update_now()
 
     /// Onboarding
     static let onboardingTitle = R.string.localizable.txt_onboarding_screen_title()
@@ -284,5 +288,9 @@ struct AppStrings {
 
     static func joinRoomSubMessage(_ code: String) -> String {
         R.string.localizable.txt_join_room_sub_message(code)
+    }
+    
+    static func newVersionAvailable(_ version: String) -> String {
+        R.string.localizable.txt_new_version_available(version)
     }
 }

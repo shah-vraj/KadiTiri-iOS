@@ -24,6 +24,8 @@ final class MainViewModel: BaseViewModel {
     @Published var isFloatingButtonExtended: Bool = false
     @Published var isShowingCommsDialog: Bool = false
     @Published var currentHomeScreenType: HomeScreenType = .availableRooms
+    @Published var availableUpdateVersion: String? = nil
+    @Published var appStoreURL: String? = nil
     @Published private var availableRooms: [GameUiState] = []
     @Published var filteredAvailableRooms: [GameUiState] = []
     @Published var selectedCard: Card? = nil
@@ -31,6 +33,7 @@ final class MainViewModel: BaseViewModel {
     var isPlayingCard = false
     private var floatingButtonExpandTask: Task<Void, Never>? = nil
     private var authStateHandle: AuthStateDidChangeListenerHandle? = nil
+    private var hasCheckedForUpdate = false
 
     private var commStringFactory: any CommStringFactory {
         let type: CommType =
@@ -389,6 +392,8 @@ final class MainViewModel: BaseViewModel {
                 .store(in: &cancellables)
         }
 
+        await checkForUpdateIfNeeded()
+
         if !networkHelper.isNetworkAvailable() {
             startDestination = .internetNotAvailable
         } else if !hasCompletedOnboarding {
@@ -400,6 +405,62 @@ final class MainViewModel: BaseViewModel {
         } else {
             startDestination = .auth
         }
+    }
+
+    private func checkForUpdateIfNeeded() async {
+        guard networkHelper.isNetworkAvailable() else { return }
+        guard !hasCheckedForUpdate else { return }
+        hasCheckedForUpdate = true
+
+        guard
+            let bundleID = Bundle.main.bundleIdentifier,
+            let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
+            var components = URLComponents(string: "https://itunes.apple.com/lookup")
+        else {
+            return
+        }
+
+        components.queryItems = [
+            URLQueryItem(name: "bundleId", value: bundleID),
+            URLQueryItem(name: "country", value: "US")
+        ]
+
+        guard let url = components.url else { return }
+
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let results = json?["results"] as? [[String: Any]]
+            guard
+                let appData = results?.first,
+                let latestVersion = appData["version"] as? String,
+                let trackViewURL = appData["trackViewUrl"] as? String
+            else {
+                return
+            }
+
+            guard isVersion(latestVersion, newerThan: currentVersion) else { return }
+            availableUpdateVersion = latestVersion
+            appStoreURL = trackViewURL
+        } catch {
+            return
+        }
+    }
+
+    private func isVersion(_ lhs: String, newerThan rhs: String) -> Bool {
+        let lhsParts = lhs.split(separator: ".").compactMap { Int($0) }
+        let rhsParts = rhs.split(separator: ".").compactMap { Int($0) }
+        let count = max(lhsParts.count, rhsParts.count)
+
+        for index in 0..<count {
+            let left = index < lhsParts.count ? lhsParts[index] : 0
+            let right = index < rhsParts.count ? rhsParts[index] : 0
+
+            if left > right { return true }
+            if left < right { return false }
+        }
+
+        return false
     }
 
     private func setLanguageAndVoice(
