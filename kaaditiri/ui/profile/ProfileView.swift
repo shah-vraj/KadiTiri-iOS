@@ -152,6 +152,24 @@ struct ProfileView: View {
                                 )
                             }
                         )
+
+                        OnPrimaryStrokeButton(
+                            text: AppStrings.deleteAccount,
+                            enabled: !viewModel.uiState.isLoading,
+                            onButtonClicked: {
+                                guard !viewModel.uiState.isLoading else { return }
+                                viewModel.showAlertDialog(
+                                    AlertDialogData.make(
+                                        for: .deleteAccount(
+                                            email: viewModel.uiState.email,
+                                            onDelete: {
+                                                viewModel.showAlertDialog(nil)
+                                                viewModel.deleteAccount(onSuccess: onLogout)
+                                            }
+                                        ))
+                                )
+                            }
+                        )
                     }
                 }
             }
@@ -199,6 +217,8 @@ struct ProfileView: View {
             )
             isShowingForgotPasswordDialog = false
         }
+        .keyboardDismissToolbar()
+        .dismissKeyboardOnTap()
     }
 }
 

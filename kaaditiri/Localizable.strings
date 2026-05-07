@@ -156,16 +156,25 @@
 // MARK: - Profile
 "txt_save" = "Save";
 "txt_logout" = "Logout";
+"txt_delete_account" = "Delete Account";
 "txt_select_an_image" = "Select an Image";
 "txt_profile" = "Profile";
 "txt_log_out_title" = "Logout";
 "txt_log_out_message" = "Are you sure you want to logout of the application?";
+"txt_delete_account_title" = "Delete Account";
+"txt_delete_account_message" = "Are you sure you want to permanently delete your account? This action cannot be undone.";
 
 // MARK: - Room dialogs
 "error_create_room" = "Please enter valid username";
 "error_duplicate_friend_cards" = "You cannot select the same friend card twice";
 "txt_confirm" = "Confirm";
 "txt_cancel" = "Cancel";
+"txt_done" = "Done";
+"txt_update_available" = "Update Available";
+"txt_update_available_message" = "Please update to newer version of KadiTiri for better compatibility.";
+"txt_new_version_available" = "Latest version: %@";
+"txt_later" = "Later";
+"btn_update_now" = "Update Now";
 "txt_join_room_title" = "Join room?";
 "txt_join_room_message" = "Are you sure you want to join this room?";
 "txt_join_room_sub_message" = "Room code: %@";

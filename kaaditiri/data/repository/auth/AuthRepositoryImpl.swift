@@ -177,4 +177,31 @@ final class AuthRepositoryImpl: AuthRepository {
             }
         }
     }
+
+    func deleteAccount() -> AsyncThrowingStream<Void, Error> {
+        AsyncThrowingStream { continuation in
+            Task {
+                do {
+                    guard let currentUser = auth.currentUser else {
+                        throw NSError(
+                            domain: "AuthRepositoryImpl",
+                            code: -4,
+                            userInfo: [
+                                NSLocalizedDescriptionKey: "User not logged in"
+                            ]
+                        )
+                    }
+
+                    let userId = currentUser.uid
+                    removeAllListeners(userId: userId)
+                    try await usersRef.child(userId).removeValue()
+                    try await currentUser.delete()
+                    continuation.yield(())
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+        }
+    }
 }

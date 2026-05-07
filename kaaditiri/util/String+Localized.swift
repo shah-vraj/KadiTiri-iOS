@@ -19,6 +19,11 @@ struct AppStrings {
     static let howToPlay = R.string.localizable.txt_how_to_play()
     static let confirm = R.string.localizable.txt_confirm()
     static let cancel = R.string.localizable.txt_cancel()
+    static let done = R.string.localizable.txt_done()
+    static let updateAvailable = R.string.localizable.txt_update_available()
+    static let updateAvailableMessage = R.string.localizable.txt_update_available_message()
+    static let later = R.string.localizable.txt_later()
+    static let updateNow = R.string.localizable.btn_update_now()
 
     /// Onboarding
     static let onboardingTitle = R.string.localizable.txt_onboarding_screen_title()
@@ -85,8 +90,11 @@ struct AppStrings {
     static let resetPassword = R.string.localizable.txt_reset_password()
     static let save = R.string.localizable.txt_save()
     static let logout = R.string.localizable.txt_logout()
+    static let deleteAccount = R.string.localizable.txt_delete_account()
     static let logoutTitle = R.string.localizable.txt_log_out_title()
     static let logoutMessage = R.string.localizable.txt_log_out_message()
+    static let deleteAccountTitle = R.string.localizable.txt_delete_account_title()
+    static let deleteAccountMessage = R.string.localizable.txt_delete_account_message()
     static let selectAnImage = R.string.localizable.txt_select_an_image()
     static let voiceComms = R.string.localizable.txt_voice_comms()
     static let testVoiceMessage = R.string.localizable.txt_test_voice_message()
@@ -280,5 +288,9 @@ struct AppStrings {
 
     static func joinRoomSubMessage(_ code: String) -> String {
         R.string.localizable.txt_join_room_sub_message(code)
+    }
+    
+    static func newVersionAvailable(_ version: String) -> String {
+        R.string.localizable.txt_new_version_available(version)
     }
 }

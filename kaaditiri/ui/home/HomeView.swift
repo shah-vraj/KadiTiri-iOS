@@ -4,6 +4,7 @@ struct HomeView: View {
 
     @ObservedObject var viewModel: MainViewModel
     @ObservedObject var profileViewModel: ProfileViewModel
+    @EnvironmentObject private var keyboardObserver: KeyboardObserver
     var onHowToPlayClick: () -> Void
     var onLogout: () -> Void
 
@@ -92,24 +93,29 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                HomeBottomNavigationView(
-                    items: bottomNavigationItems,
-                    selectedType: viewModel.currentHomeScreenType
-                )
+                if !keyboardObserver.isVisible {
+                    HomeBottomNavigationView(
+                        items: bottomNavigationItems,
+                        selectedType: viewModel.currentHomeScreenType
+                    )
+                }
             }
 
-            HomeFloatingActionButton(
-                isFloatingButtonExtended: viewModel.isFloatingButtonExtended,
-                isProcessing: viewModel.uiState.isProcessing,
-                onClickExpandedFloatingButton: {
-                    viewModel.isFloatingButtonExtended
-                        ? viewModel.createRoom()
-                        : viewModel.startFloatingButtonExpandJob()
-                }
-            )
-            .padding(.trailing, 16)
-            .padding(.bottom, 80)
+            if !keyboardObserver.isVisible {
+                HomeFloatingActionButton(
+                    isFloatingButtonExtended: viewModel.isFloatingButtonExtended,
+                    isProcessing: viewModel.uiState.isProcessing,
+                    onClickExpandedFloatingButton: {
+                        viewModel.isFloatingButtonExtended
+                            ? viewModel.createRoom()
+                            : viewModel.startFloatingButtonExpandJob()
+                    }
+                )
+                .padding(.trailing, 16)
+                .padding(.bottom, 80)
+            }
         }
+        .dismissKeyboardOnTap()
         .handleToast(viewModel: viewModel)
         .handleAlertDialog(viewModel: viewModel)
         .onAppear { viewModel.removeCurrentRoomListener() }

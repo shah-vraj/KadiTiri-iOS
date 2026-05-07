@@ -152,6 +152,21 @@ final class ProfileViewModel: BaseViewModel {
         gameRepository.removeAllListeners()
     }
 
+    func deleteAccount(onSuccess: @escaping () -> Void) {
+        Task {
+            startLoading()
+            do {
+                for try await _ in authRepository.deleteAccount() {}
+                gameRepository.removeAllListeners()
+                stopLoading()
+                onSuccess()
+            } catch {
+                onFailure(error)
+                stopLoading()
+            }
+        }
+    }
+
     // MARK: -
     // MARK: - Private functions
 

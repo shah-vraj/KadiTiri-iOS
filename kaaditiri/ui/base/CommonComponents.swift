@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: -
 // MARK: - ToastHandler
@@ -89,6 +90,68 @@ extension View {
             AlertDialogHandler(viewModel: viewModel)
         }
     }
+
+    func dismissKeyboardOnTap(enabled: Bool = true) -> some View {
+        modifier(KeyboardDismissOnTapModifier(isEnabled: enabled))
+    }
+
+    func keyboardDismissToolbar(enabled: Bool = true) -> some View {
+        modifier(KeyboardDismissToolbarModifier(isEnabled: enabled))
+    }
+}
+
+private struct KeyboardDismissOnTapModifier: ViewModifier {
+    let isEnabled: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content
+                .contentShape(Rectangle())
+                .simultaneousGesture(
+                    TapGesture()
+                        .onEnded { dismissActiveKeyboard() }
+                )
+        } else {
+            content
+        }
+    }
+}
+
+private struct KeyboardDismissToolbarModifier: ViewModifier {
+    let isEnabled: Bool
+    @EnvironmentObject private var keyboardObserver: KeyboardObserver
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if isEnabled && keyboardObserver.isVisible {
+                    HStack {
+                        Spacer()
+
+                        Text(AppStrings.done)
+                            .font(.kadiLabelMedium)
+                            .foregroundStyle(.blue)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .contentShape(Rectangle())
+                            .onTapGesture { dismissActiveKeyboard() }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 16)
+                    .background(.appBackground)
+                }
+            }
+    }
+}
+
+func dismissActiveKeyboard() {
+    UIApplication.shared.sendAction(
+        #selector(UIResponder.resignFirstResponder),
+        to: nil,
+        from: nil,
+        for: nil
+    )
 }
 
 // MARK: -
@@ -103,6 +166,8 @@ extension AlertDialogData {
                 title: AppStrings.joinRoomTitle,
                 message: AppStrings.joinRoomMessage,
                 subMessage: AppStrings.joinRoomSubMessage(roomCode),
+                confirmButtonText: AppStrings.confirm,
+                cancelButtonText: AppStrings.cancel,
                 onConfirmAction: onJoin
             )
 
@@ -111,6 +176,8 @@ extension AlertDialogData {
                 title: AppStrings.logoutTitle,
                 message: AppStrings.logoutMessage,
                 subMessage: "",
+                confirmButtonText: AppStrings.confirm,
+                cancelButtonText: AppStrings.cancel,
                 onConfirmAction: onLogout
             )
 
@@ -119,7 +186,28 @@ extension AlertDialogData {
                 title: AppStrings.forgotPassword,
                 message: AppStrings.forgotPasswordDialogMessage,
                 subMessage: email,
+                confirmButtonText: AppStrings.confirm,
+                cancelButtonText: AppStrings.cancel,
                 onConfirmAction: onForgotPassword
+            )
+
+        case .deleteAccount(let email, let onDelete):
+            return AlertDialogData(
+                title: AppStrings.deleteAccountTitle,
+                message: AppStrings.deleteAccountMessage,
+                subMessage: email,
+                confirmButtonText: AppStrings.confirm,
+                cancelButtonText: AppStrings.cancel,
+                onConfirmAction: onDelete
+            )
+        case .updateAvailable(let version, let onUpdate):
+            return AlertDialogData(
+                title: AppStrings.updateAvailable,
+                message: AppStrings.updateAvailableMessage,
+                subMessage: AppStrings.newVersionAvailable(version),
+                confirmButtonText: AppStrings.updateNow,
+                cancelButtonText: AppStrings.later,
+                onConfirmAction: onUpdate
             )
         }
     }

@@ -32,4 +32,6 @@ protocol AuthRepository: AnyObject {
     func sendPasswordResetEmail(email: String) -> AsyncThrowingStream<
         Void, Error
     >
+
+    func deleteAccount() -> AsyncThrowingStream<Void, Error>
 }

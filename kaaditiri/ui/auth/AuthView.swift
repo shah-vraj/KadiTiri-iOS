@@ -32,6 +32,8 @@ struct AuthView: View {
             }
             viewModel.setAuthState(.idle)
         }
+        .keyboardDismissToolbar()
+        .dismissKeyboardOnTap()
     }
 }
 

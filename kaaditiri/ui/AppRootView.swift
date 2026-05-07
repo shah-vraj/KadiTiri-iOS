@@ -5,11 +5,14 @@ import SwiftUI
 struct AppRootView: View {
 
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @StateObject private var mainViewModel = Container.shared.mainViewModel()
     @StateObject private var profileViewModel = Container.shared.profileViewModel()
     @StateObject private var authViewModel = Container.shared.authViewModel()
+    @StateObject private var keyboardObserver = KeyboardObserver()
     @State private var path: [Route] = []
     @State private var rootRoute: Route = .splash
+    @State private var updateAlertData: AlertDialogData? = nil
 
     var body: some View {
         NavigationStack(
@@ -23,6 +26,8 @@ struct AppRootView: View {
                     screenView(for: route)
                 }
         }
+        .environmentObject(keyboardObserver)
+        .baseConfirmationDialog(data: $updateAlertData)
         .handleToast(viewModel: authViewModel)
         .onChange(of: mainViewModel.uiState.state) { _, state in
             guard scenePhase == .active else { return }
@@ -33,6 +38,17 @@ struct AppRootView: View {
         }
         .onAppear {
             applyStartDestination(mainViewModel.startDestination)
+        }
+        .onChange(of: mainViewModel.availableUpdateVersion) { _, version in
+            guard let version, let appStoreURL = mainViewModel.appStoreURL else { return }
+            guard updateAlertData == nil else { return }
+            updateAlertData = AlertDialogData.make(
+                for: .updateAvailable(version: version) {
+                    if let url = URL(string: appStoreURL) {
+                        openURL(url)
+                    }
+                }
+            )
         }
     }
 

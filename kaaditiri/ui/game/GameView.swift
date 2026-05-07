@@ -6,14 +6,15 @@ import SwiftUI
 struct GameView: View {
 
     @ObservedObject var viewModel: MainViewModel
+    @EnvironmentObject private var keyboardObserver: KeyboardObserver
     @State var myScore: Int
     @State private var isShowingGameInfo = false
 
     private var sortedHand: [Card] {
         let hand = viewModel.uiState.playingCards[viewModel.user.userId] ?? []
         return hand.sorted {
-            if $0.suit.rawValue != $1.suit.rawValue {
-                return $0.suit.rawValue < $1.suit.rawValue
+            if $0.suit.order != $1.suit.order {
+                return $0.suit.order < $1.suit.order
             }
             return $0.rank.rawValue < $1.rank.rawValue
         }
@@ -50,28 +51,32 @@ struct GameView: View {
                         CenterContent(uiState: viewModel.uiState, viewModel: viewModel)
                             .padding(.top, 8)
 
-                        GameScreenBottomBar(
-                            cards: sortedHand,
-                            score: myScore,
-                            viewModel: viewModel
-                        )
-                        .frame(maxWidth: .infinity)
+                        if !keyboardObserver.isVisible {
+                            GameScreenBottomBar(
+                                cards: sortedHand,
+                                score: myScore,
+                                viewModel: viewModel
+                            )
+                            .frame(maxWidth: .infinity)
+                        }
                     }
                     .padding(.bottom, 16)
                 }
             }
 
-            Button {
-                viewModel.shouldShowCommsDialog(true)
-            } label: {
-                Image(systemName: "message.fill")
-                    .foregroundStyle(.appOnPrimary)
-                    .padding(16)
-                    .background(.appSecondary)
-                    .clipShape(Circle())
-                    .shadow(radius: 6)
+            if !keyboardObserver.isVisible {
+                Button {
+                    viewModel.shouldShowCommsDialog(true)
+                } label: {
+                    Image(systemName: "message.fill")
+                        .foregroundStyle(.appOnPrimary)
+                        .padding(16)
+                        .background(.appSecondary)
+                        .clipShape(Circle())
+                        .shadow(radius: 6)
+                }
+                .padding(16)
             }
-            .padding(16)
         }
         .handleToast(viewModel: viewModel)
         .overlay(alignment: .center) {
@@ -147,12 +152,12 @@ private struct GameTopInfo: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 10) {
                         Text(uiState.getBidWinnerName())
-                            .font(.kadiTitleSmall)
+                            .font(.kadiTitleMedium)
                             .fontWeight(.semibold)
                             .foregroundStyle(.appOnPrimary)
 
                         Text("\(uiState.currentBid)")
-                            .font(.kadiLabelSmall)
+                            .font(.kadiLabelLarge)
                             .fontWeight(.black)
                             .foregroundStyle(.appOnPrimary)
                             .padding(.horizontal, 8)
@@ -184,7 +189,7 @@ private struct GameTopInfo: View {
                                 Text(
                                     "\(Text(firstChar).foregroundColor(Suit.getSuit(from: String(friend.first ?? "0")).color))\(remaining)"
                                 )
-                                .font(.system(size: 14))
+                                .font(.system(size: 16))
                                 .fontWeight(.bold)
                                 .foregroundStyle(.appPrimary)
                                 .padding(.horizontal, 4)
@@ -400,13 +405,13 @@ private struct GameScreenBottomBar: View {
         VStack(spacing: 0) {
             HStack {
                 Text(AppStrings.yourHand)
-                    .font(.kadiBodyMedium)
+                    .font(.kadiBodyLarge)
                     .foregroundStyle(.appOnPrimary)
 
                 Spacer()
 
                 Text(AppStrings.myScore(score))
-                    .font(.kadiBodyMedium)
+                    .font(.kadiBodyLarge)
                     .fontWeight(.bold)
                     .foregroundStyle(.appOnPrimary)
             }
