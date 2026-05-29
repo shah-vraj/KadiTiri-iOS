@@ -39,6 +39,50 @@ enum DeckGenerator {
     static func numberOfDecks(for playerCount: Int) -> Int {
         (playerCount + (noOfPlayersPerDeck - 1)) / noOfPlayersPerDeck
     }
+    
+    static func distributeCards(deck: [Card], participants: [String]) -> [String: [Card]] {
+        var playerHands: [String: [Card]] = Dictionary(uniqueKeysWithValues: participants.map { ($0, []) })
+        let cardsPerPlayer = deck.count / participants.count
+
+        // Separate point-baseline cards from the power/batch pool
+        let shuffledDeck = deck.shuffled()
+        let pointCards = shuffledDeck.filter { $0.rank == .ten || $0.rank == .jack || $0.rank == .queen }
+        let remainingCards = shuffledDeck.filter { $0.rank != .ten && $0.rank != .jack && $0.rank != .queen }
+
+        var pointPool = pointCards
+        var remainingPool = remainingCards
+        var playerIndex = 0
+
+        // Phase 1: Distribute Point Cards 1-by-1
+        while !pointPool.isEmpty {
+            let player = participants[playerIndex % participants.count]
+            if (playerHands[player]?.count ?? 0) < cardsPerPlayer {
+                playerHands[player]?.append(pointPool.removeFirst())
+            }
+            playerIndex += 1
+            if playerHands.values.allSatisfy({ $0.count >= cardsPerPlayer }) { break }
+        }
+
+        // Phase 2: Distribute remaining cards in batches of 2
+        while !remainingPool.isEmpty {
+            let player = participants[playerIndex % participants.count]
+            for _ in 0..<2 {
+                if !remainingPool.isEmpty && (playerHands[player]?.count ?? 0) < cardsPerPlayer {
+                    playerHands[player]?.append(remainingPool.removeFirst())
+                }
+            }
+            playerIndex += 1
+            if playerHands.values.allSatisfy({ $0.count >= cardsPerPlayer }) { break }
+        }
+
+        // Sort for UI and return
+        return playerHands.mapValues { (hand: [Card]) in
+            hand.sorted {
+                if $0.suit != $1.suit { return $0.suit.order < $1.suit.order }
+                return $0.rank.rawValue < $1.rank.rawValue
+            }
+        }
+    }
 
     // MARK: -
     // MARK: - Private functions

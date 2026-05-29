@@ -167,7 +167,7 @@ final class MainViewModel: BaseViewModel {
             let participantsSize = shuffledParticipants.count
             let deck = DeckGenerator.generateDeck(playerCount: participantsSize)
             let initialBid = DeckGenerator.getInitialBid(playerCount: participantsSize)
-            let playerHands = distributeCards(
+            let playerHands = DeckGenerator.distributeCards(
                 deck: deck, participants: shuffledParticipants.map { $0.userId })
 
             _ = await runWithProcessing { [self] in
@@ -414,7 +414,8 @@ final class MainViewModel: BaseViewModel {
 
         guard
             let bundleID = Bundle.main.bundleIdentifier,
-            let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
+            let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"]
+                as? String,
             var components = URLComponents(string: "https://itunes.apple.com/lookup")
         else {
             return
@@ -422,7 +423,7 @@ final class MainViewModel: BaseViewModel {
 
         components.queryItems = [
             URLQueryItem(name: "bundleId", value: bundleID),
-            URLQueryItem(name: "country", value: "US")
+            URLQueryItem(name: "country", value: "US"),
         ]
 
         guard let url = components.url else { return }
@@ -532,7 +533,7 @@ final class MainViewModel: BaseViewModel {
 
         if bidVotes.isEmpty {
             let deck = DeckGenerator.generateDeck(playerCount: participantIds.count)
-            let playerHands = distributeCards(deck: deck, participants: participantIds)
+            let playerHands = DeckGenerator.distributeCards(deck: deck, participants: participantIds)
             try await gameRepository.setPlayerHands(roomCode: state.roomCode, hands: playerHands)
             try await gameRepository.initializeBidding(
                 roomCode: state.roomCode,
@@ -561,23 +562,6 @@ final class MainViewModel: BaseViewModel {
                 initialBid: state.currentBid
             )
         }
-    }
-
-    private func distributeCards(deck: [Card], participants: [String]) -> [String: [Card]] {
-        let cardsPerPlayer = deck.count / participants.count
-        var result: [String: [Card]] = [:]
-        for (index, player) in participants.enumerated() {
-            let start = index * cardsPerPlayer
-            let end = start + cardsPerPlayer
-            result[player] = Array(deck[start..<end])
-                .sorted { lhs, rhs in
-                    if lhs.suit.rawValue != rhs.suit.rawValue {
-                        return lhs.suit.rawValue < rhs.suit.rawValue
-                    }
-                    return lhs.rank.rawValue < rhs.rank.rawValue
-                }
-        }
-        return result
     }
 
     private func isValidMove(card: Card) -> Bool {
