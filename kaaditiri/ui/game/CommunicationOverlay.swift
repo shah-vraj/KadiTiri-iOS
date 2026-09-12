@@ -31,8 +31,9 @@ struct CommunicationOverlay: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity)
-                .background(Color.white.opacity(0.9))
+                .background(Color.white)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                .shadow(color: Color.black.opacity(0.22), radius: 12, x: 0, y: 6)
                 .padding(.top, 60) // AdView height
                 .padding(.horizontal, 16)
                 .padding(.top, 16)

@@ -32,6 +32,7 @@ final class MainViewModel: BaseViewModel {
 
     var isPlayingCard = false
     private var floatingButtonExpandTask: Task<Void, Never>? = nil
+    private var watchdogTask: Task<Void, Never>? = nil
     private var authStateHandle: AuthStateDidChangeListenerHandle? = nil
     private var hasCheckedForUpdate = false
 
@@ -94,6 +95,7 @@ final class MainViewModel: BaseViewModel {
             authRepository.removeAuthStateListener(handle)
         }
         textToSpeechHelper.release()
+        stopWatchdog()
     }
 
     // MARK: -
@@ -153,6 +155,7 @@ final class MainViewModel: BaseViewModel {
 
     func removeCurrentRoomListener() {
         gameRepository.removeRoomListener()
+        stopWatchdog()
         exitGame()
     }
 
@@ -190,51 +193,20 @@ final class MainViewModel: BaseViewModel {
 
     func placeBid(amount: Int) {
         Task {
-            let roomCode = uiState.roomCode
-            let isCurrentUserOnlyBidder =
-                uiState.activeBidders.count == 1
-                && uiState.activeBidders.first == user.userId
-
             _ = await runWithProcessing { [self] in
                 try await gameRepository.placeBid(
-                    roomCode: roomCode,
+                    roomCode: uiState.roomCode,
                     userId: user.userId,
                     bidAmount: amount
                 )
-                if isCurrentUserOnlyBidder {
-                    try await gameRepository.updateTurn(roomCode: roomCode, userId: user.userId)
-                    try await gameRepository.updateState(
-                        roomCode: roomCode,
-                        state: RoomState.trumpSelection.rawValue
-                    )
-                }
             }
         }
     }
 
     func passBid() {
         Task {
-            let currentRoomCode = uiState.roomCode
-            let remainingBidders = uiState.activeBidders.filter { $0 != user.userId }
-            let allPassedWithoutBid = remainingBidders.isEmpty && uiState.bidWinner == nil
-            let allPassedWithOneBid = remainingBidders.count == 1 && uiState.bidWinner != nil
-
             _ = await runWithProcessing { [self] in
-                if allPassedWithoutBid {
-                    try await gameRepository.passBid(roomCode: currentRoomCode, userId: user.userId)
-                    try await gameRepository.initializeVoting(roomCode: currentRoomCode)
-                } else if allPassedWithOneBid {
-                    try await gameRepository.updateTurn(
-                        roomCode: currentRoomCode,
-                        userId: remainingBidders[0]
-                    )
-                    try await gameRepository.updateState(
-                        roomCode: currentRoomCode,
-                        state: RoomState.trumpSelection.rawValue
-                    )
-                } else {
-                    try await gameRepository.passBid(roomCode: currentRoomCode, userId: user.userId)
-                }
+                try await gameRepository.passBid(roomCode: uiState.roomCode, userId: user.userId)
             }
         }
     }
@@ -245,9 +217,6 @@ final class MainViewModel: BaseViewModel {
             _ = await runWithProcessing { [self] in
                 try await gameRepository.castReshuffleVote(
                     roomCode: state.roomCode, userId: user.userId, vote: vote)
-                if uiState.reshuffleVotes.count == state.participants.count {
-                    try await resolveVoting()
-                }
             }
         }
     }
@@ -526,42 +495,45 @@ final class MainViewModel: BaseViewModel {
         }
     }
 
-    private func resolveVoting() async throws {
-        let state = uiState
-        let participantIds = state.participants.map { $0.userId }
-        let bidVotes = state.reshuffleVotes.filter { $0.value == MainViewModel.voteBid }
-
-        if bidVotes.isEmpty {
-            let deck = DeckGenerator.generateDeck(playerCount: participantIds.count)
-            let playerHands = DeckGenerator.distributeCards(deck: deck, participants: participantIds)
-            try await gameRepository.setPlayerHands(roomCode: state.roomCode, hands: playerHands)
-            try await gameRepository.initializeBidding(
-                roomCode: state.roomCode,
-                participants: state.participants,
-                initialBid: state.currentBid
-            )
-        } else if bidVotes.count == 1 {
-            let winnerId = bidVotes.keys.first!
-            try await gameRepository.placeBid(
-                roomCode: state.roomCode,
-                userId: winnerId,
-                bidAmount: state.currentBid
-            )
-            try await gameRepository.updateTurn(
-                roomCode: state.roomCode,
-                userId: winnerId
-            )
-            try await gameRepository.updateState(
-                roomCode: state.roomCode,
-                state: RoomState.trumpSelection.rawValue
-            )
-        } else {
-            try await gameRepository.initializeBidding(
-                roomCode: state.roomCode,
-                participants: state.participants,
-                initialBid: state.currentBid
-            )
+    private func startHostWatchdog() {
+        guard watchdogTask != nil else { return }
+        watchdogTask = Task { [weak self] in
+            guard let self else { return }
+            if uiState.host == user.userId {
+                await chechGameIncosistency()
+            }
+            try? await Task.sleep(for: .milliseconds(10000))
+            guard !Task.isCancelled else { return }
         }
+    }
+
+    private func chechGameIncosistency() async {
+        switch uiState.state {
+        case RoomState.bidding.rawValue:
+            if uiState.activeBidders.isEmpty && uiState.bidWinner == nil {
+                try? await gameRepository.initializeVoting(roomCode: uiState.roomCode)
+            } else if uiState.activeBidders.count == 1 && uiState.bidWinner != nil {
+                try? await gameRepository.updateTurn(
+                    roomCode: uiState.roomCode, userId: uiState.bidWinner ?? "")
+                try? await gameRepository.updateState(
+                    roomCode: uiState.roomCode, state: RoomState.trumpSelection.rawValue)
+            }
+            break
+        case RoomState.voting.rawValue:
+            if uiState.reshuffleVotes.count == uiState.participants.count {
+                if let hostVote = uiState.reshuffleVotes[uiState.host] {
+                    try? await gameRepository.castReshuffleVote(
+                        roomCode: uiState.roomCode, userId: user.userId, vote: hostVote)
+                }
+            }
+        default:
+            break
+        }
+    }
+    
+    private func stopWatchdog() {
+        watchdogTask?.cancel()
+        watchdogTask = nil
     }
 
     private func isValidMove(card: Card) -> Bool {
@@ -673,6 +645,9 @@ final class MainViewModel: BaseViewModel {
 
     private func onObserveRoomSuccess(roomCode: String, roomDto: RoomDto) {
         uiState = roomDto.toUiState(roomCode: roomCode)
+        if roomDto.host == user.userId {
+            startHostWatchdog()
+        }
     }
 
     private func removeCardFromPlayerHand(card: Card) async throws -> [Card] {
