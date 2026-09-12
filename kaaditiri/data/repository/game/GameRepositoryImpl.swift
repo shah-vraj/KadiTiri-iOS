@@ -33,8 +33,7 @@ final class GameRepositoryImpl: GameRepository {
         guard !roomCode.isEmpty else { return }
         try await roomsRef.child(roomCode).runFirebaseTransaction {
             currentData in
-            guard var dict = currentData.value as? [String: Any],
-                let room = RoomDto(dict: dict)
+            guard let dict = currentData.value as? [String: Any], var room = RoomDto(dict: dict)
             else { return TransactionResult.abort() }
 
             // Already a participant → no-op
@@ -46,40 +45,39 @@ final class GameRepositoryImpl: GameRepository {
                 return TransactionResult.abort()
             }
 
-            let participants = room.participants + [user]
-            dict["participants"] = participants.map { $0.toFirebaseDict() }
-            currentData.value = dict
+            room.participants = room.participants + [user]
+            currentData.value = room.toFirebaseDict()
             return TransactionResult.success(withValue: currentData)
         }
     }
 
     func updateState(roomCode: String, state: String) async throws {
         guard !roomCode.isEmpty else { return }
-        try await roomsRef.child(roomCode).child("state").setValue(state)
+        try await roomsRef.child(roomCode).child(RoomDto.Keys.state.rawValue).setValue(state)
     }
 
     func updateParticipants(roomCode: String, participants: [User]) async throws {
         guard !roomCode.isEmpty else { return }
-        try await roomsRef.child(roomCode).child("participants")
+        try await roomsRef.child(roomCode).child(RoomDto.Keys.participants.rawValue)
             .setValue(participants.map { $0.toFirebaseDict() })
     }
 
     func setTrumpSuit(roomCode: String, suit: Suit) async throws {
         guard !roomCode.isEmpty else { return }
-        try await roomsRef.child(roomCode).child("trumpSuit").setValue(
+        try await roomsRef.child(roomCode).child(RoomDto.Keys.trumpSuit.rawValue).setValue(
             suit.rawValue
         )
     }
 
     func updateTurn(roomCode: String, userId: String) async throws {
         guard !roomCode.isEmpty else { return }
-        try await roomsRef.child(roomCode).child("turn").setValue(userId)
+        try await roomsRef.child(roomCode).child(RoomDto.Keys.turn.rawValue).setValue(userId)
     }
 
     func setPlayerHands(roomCode: String, hands: [String: [Card]]) async throws {
         guard !roomCode.isEmpty else { return }
         let serialized = hands.mapValues { CardSerializer.toJsonList($0) }
-        try await roomsRef.child(roomCode).child("playingCards").setValue(
+        try await roomsRef.child(roomCode).child(RoomDto.Keys.playingCards.rawValue).setValue(
             serialized
         )
     }
@@ -89,7 +87,7 @@ final class GameRepositoryImpl: GameRepository {
     {
         guard !roomCode.isEmpty else { return }
         let serialized = cards.map { $0.toFirebaseDict() }
-        try await roomsRef.child(roomCode).child("currentGame").setValue(
+        try await roomsRef.child(roomCode).child(RoomDto.Keys.currentGame.rawValue).setValue(
             serialized
         )
     }
@@ -97,14 +95,15 @@ final class GameRepositoryImpl: GameRepository {
     func addWinningCards(roomCode: String, userId: String, cardsWon: [Card]) async throws {
         guard !roomCode.isEmpty, !userId.isEmpty else { return }
         let serializedCards = CardSerializer.toJsonList(cardsWon)
-        try await roomsRef.child(roomCode).child("winningCards").runFirebaseTransaction {
-            currentData in
-            var winningCards = currentData.value as? [String: Any] ?? [:]
-            let existing = Self.stringList(from: winningCards[userId])
-            winningCards[userId] = existing + serializedCards
-            currentData.value = winningCards
-            return TransactionResult.success(withValue: currentData)
-        }
+        try await roomsRef.child(roomCode).child(RoomDto.Keys.winningCards.rawValue)
+            .runFirebaseTransaction {
+                currentData in
+                var winningCards = currentData.value as? [String: Any] ?? [:]
+                let existing = Self.stringList(from: winningCards[userId])
+                winningCards[userId] = existing + serializedCards
+                currentData.value = winningCards
+                return TransactionResult.success(withValue: currentData)
+            }
     }
 
     func closeRoom(roomCode: String) async throws {
@@ -116,16 +115,15 @@ final class GameRepositoryImpl: GameRepository {
         guard !roomCode.isEmpty else { return }
         try await roomsRef.child(roomCode).runFirebaseTransaction {
             currentData in
-            guard var dict = currentData.value as? [String: Any],
-                let room = RoomDto(dict: dict)
+            guard let dict = currentData.value as? [String: Any], var room = RoomDto(dict: dict)
             else { return TransactionResult.success(withValue: currentData) }
 
             if room.host == userId {
                 currentData.value = NSNull()
             } else {
                 let filtered = room.participants.filter { $0.userId != userId }
-                dict["participants"] = filtered.map { $0.toFirebaseDict() }
-                currentData.value = dict
+                room.participants = filtered
+                currentData.value = room.toFirebaseDict()
             }
             return TransactionResult.success(withValue: currentData)
         }
@@ -190,7 +188,7 @@ final class GameRepositoryImpl: GameRepository {
     func observeAvailableRooms(userId: String, onChange: @escaping ([String: RoomDto]) -> Void) {
         let query =
             roomsRef
-            .queryOrdered(byChild: "state")
+            .queryOrdered(byChild: RoomDto.Keys.state.rawValue)
             .queryEqual(toValue: RoomState.waiting.rawValue)
 
         let handle = query.observe(.value) { [weak self] snapshot in
@@ -247,12 +245,18 @@ final class GameRepositoryImpl: GameRepository {
         guard !roomCode.isEmpty else { return }
         try await roomsRef.child(roomCode).runFirebaseTransaction {
             currentData in
-            guard var dict = currentData.value as? [String: Any] else {
-                return TransactionResult.success(withValue: currentData)
+            guard let dict = currentData.value as? [String: Any], var room = RoomDto(dict: dict)
+            else { return TransactionResult.success(withValue: currentData) }
+
+            let isCurrentUserOnlyBidder =
+                room.activeBidders.count == 1 && room.activeBidders.first == userId
+            if isCurrentUserOnlyBidder {
+                room.state = RoomState.trumpSelection.rawValue
             }
-            dict["currentBid"] = bidAmount
-            dict["bidWinner"] = userId
-            currentData.value = dict
+            room.currentBid = bidAmount
+            room.bidWinner = userId
+            room.turn = userId
+            currentData.value = room.toFirebaseDict()
             return TransactionResult.success(withValue: currentData)
         }
     }
@@ -261,14 +265,24 @@ final class GameRepositoryImpl: GameRepository {
         guard !roomCode.isEmpty else { return }
         try await roomsRef.child(roomCode).runFirebaseTransaction {
             currentData in
-            guard var dict = currentData.value as? [String: Any] else {
-                return TransactionResult.success(withValue: currentData)
+            guard let dict = currentData.value as? [String: Any], var room = RoomDto(dict: dict)
+            else { return TransactionResult.success(withValue: currentData) }
+
+            let remainingBidders = room.activeBidders.filter { $0 != userId }
+            let allPassedWithoutBid = remainingBidders.isEmpty && room.bidWinner == nil
+            let allPassedWithOneBid = remainingBidders.count == 1 && room.bidWinner != nil
+
+            if allPassedWithoutBid {
+                room.state = RoomState.voting.rawValue
+                room.reshuffleVotes = [String: String]()
+            } else if allPassedWithOneBid {
+                room.turn = remainingBidders.first
+                room.state = RoomState.trumpSelection.rawValue
+            } else {
+                room.turn = remainingBidders.first
             }
-            if var bidders = dict["activeBidders"] as? [String] {
-                bidders.removeAll { $0 == userId }
-                dict["activeBidders"] = bidders
-            }
-            currentData.value = dict
+            room.activeBidders = remainingBidders
+            currentData.value = room.toFirebaseDict()
             return TransactionResult.success(withValue: currentData)
         }
     }
@@ -276,9 +290,9 @@ final class GameRepositoryImpl: GameRepository {
     func setTrumpAndFriends(roomCode: String, suit: Suit, friends: [String]) async throws {
         guard !roomCode.isEmpty else { return }
         let updates: [String: Any] = [
-            "trumpSuit": suit.rawValue,
-            "friendCards": friends,
-            "state": RoomState.playing.rawValue,
+            RoomDto.Keys.trumpSuit.rawValue: suit.rawValue,
+            RoomDto.Keys.friendCards.rawValue: friends,
+            RoomDto.Keys.state.rawValue: RoomState.playing.rawValue,
         ]
         try await roomsRef.child(roomCode).updateChildValues(updates)
     }
@@ -287,19 +301,19 @@ final class GameRepositoryImpl: GameRepository {
         guard !roomCode.isEmpty else { return }
         let participantIds = participants.map { $0.userId }
         let updates: [String: Any] = [
-            "state": RoomState.bidding.rawValue,
-            "currentBid": initialBid,
-            "turn": participantIds.first as Any,
-            "activeBidders": participantIds,
-            "bidWinner": NSNull(),
-            "reshuffleVotes": NSNull(),
+            RoomDto.Keys.state.rawValue: RoomState.bidding.rawValue,
+            RoomDto.Keys.currentBid.rawValue: initialBid,
+            RoomDto.Keys.turn.rawValue: participantIds.first as Any,
+            RoomDto.Keys.activeBidders.rawValue: participantIds,
+            RoomDto.Keys.bidWinner.rawValue: NSNull(),
+            RoomDto.Keys.reshuffleVotes.rawValue: NSNull(),
         ]
         try await roomsRef.child(roomCode).updateChildValues(updates)
     }
 
     func setRoundWinner(roomCode: String, winnerId: String?) async throws {
         guard !roomCode.isEmpty else { return }
-        try await roomsRef.child(roomCode).child("roundWinner")
+        try await roomsRef.child(roomCode).child(RoomDto.Keys.roundWinner.rawValue)
             .setValue(winnerId ?? NSNull())
     }
 
@@ -308,8 +322,8 @@ final class GameRepositoryImpl: GameRepository {
     ) async throws {
         guard !roomCode.isEmpty else { return }
         let updates: [String: Any] = [
-            "friendCardPlayCount": playCount,
-            "friendCardOwners": owners,
+            RoomDto.Keys.friendCardPlayCount.rawValue: playCount,
+            RoomDto.Keys.friendCardOwners.rawValue: owners,
         ]
         try await roomsRef.child(roomCode).updateChildValues(updates)
     }
@@ -318,39 +332,67 @@ final class GameRepositoryImpl: GameRepository {
         guard !roomCode.isEmpty else { return }
         try await roomsRef.child(roomCode).runFirebaseTransaction {
             currentData in
-            guard var dict = currentData.value as? [String: Any] else {
-                return TransactionResult.success(withValue: currentData)
-            }
-            dict["state"] = RoomState.voting.rawValue
-            dict["reshuffleVotes"] = [String: String]()
-            currentData.value = dict
+            guard let dict = currentData.value as? [String: Any], var room = RoomDto(dict: dict)
+            else { return TransactionResult.success(withValue: currentData) }
+
+            room.state = RoomState.voting.rawValue
+            room.reshuffleVotes = [String: String]()
+            currentData.value = room.toFirebaseDict()
             return TransactionResult.success(withValue: currentData)
         }
     }
 
     func castReshuffleVote(roomCode: String, userId: String, vote: String) async throws {
         guard !roomCode.isEmpty else { return }
-        try await roomsRef.child(roomCode)
-            .child("reshuffleVotes")
-            .child(userId)
-            .setValue(vote)
+        try await roomsRef.child(roomCode).runFirebaseTransaction {
+            currentData in
+            guard let dict = currentData.value as? [String: Any], var room = RoomDto(dict: dict)
+            else { return TransactionResult.success(withValue: currentData) }
+
+            room.reshuffleVotes[userId] = vote
+            if room.reshuffleVotes.count == room.participants.count {
+                let participantIds = room.participants.map { $0.userId }
+                let bidVotes = room.reshuffleVotes.filter { $0.value == MainViewModel.voteBid }
+
+                if bidVotes.isEmpty {
+                    let deck = DeckGenerator.generateDeck(playerCount: participantIds.count)
+                    let playerHands = DeckGenerator.distributeCards(
+                        deck: deck, participants: participantIds)
+                    room.state = RoomState.bidding.rawValue
+                    room.playingCards = playerHands.mapValues { CardSerializer.toJsonList($0) }
+                    room.turn = participantIds.first
+                    room.activeBidders = participantIds
+                    room.bidWinner = nil
+                    room.reshuffleVotes = [String: String]()
+                } else if bidVotes.count == 1 {
+                    let winnerId = bidVotes.keys.first
+                    room.state = RoomState.bidding.rawValue
+                    room.turn = winnerId
+                    room.bidWinner = winnerId
+                    room.reshuffleVotes = [String: String]()
+                } else {
+                    let deck = DeckGenerator.generateDeck(playerCount: participantIds.count)
+                    let playerHands = DeckGenerator.distributeCards(
+                        deck: deck, participants: participantIds)
+                    room.state = RoomState.bidding.rawValue
+                    room.playingCards = playerHands.mapValues { CardSerializer.toJsonList($0) }
+                    room.turn = participantIds.first
+                    room.activeBidders = participantIds
+                    room.bidWinner = nil
+                    room.reshuffleVotes = [String: String]()
+                }
+            }
+            currentData.value = room.toFirebaseDict()
+            return TransactionResult.success(withValue: currentData)
+        }
     }
 
     func sendCommunication(roomCode: String, communication: Communication?) async throws {
         guard !roomCode.isEmpty else { return }
-        try await roomsRef.child(roomCode).runFirebaseTransaction {
-            currentData in
-            guard var dict = currentData.value as? [String: Any] else {
-                return TransactionResult.success(withValue: currentData)
-            }
-            if let comm = communication {
-                dict["currentCommunication"] = comm.toFirebaseDict()
-            } else {
-                dict["currentCommunication"] = NSNull()
-            }
-            currentData.value = dict
-            return TransactionResult.success(withValue: currentData)
-        }
+        let updates: [String: Any] = [
+            RoomDto.Keys.currentCommunication.rawValue: communication?.toFirebaseDict() ?? NSNull()
+        ]
+        try await roomsRef.child(roomCode).updateChildValues(updates)
     }
 
     func removeRoomListener() {
@@ -368,7 +410,7 @@ final class GameRepositoryImpl: GameRepository {
 
         if let handle = availableRoomsHandle {
             roomsRef
-                .queryOrdered(byChild: "state")
+                .queryOrdered(byChild: RoomDto.Keys.state.rawValue)
                 .queryEqual(toValue: RoomState.waiting.rawValue)
                 .removeObserver(withHandle: handle)
             availableRoomsHandle = nil

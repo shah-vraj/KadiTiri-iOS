@@ -152,6 +152,27 @@ enum RoomState: String, Codable, CaseIterable {
 //MARK: - Extension
 
 extension RoomDto {
+    
+    enum Keys: String {
+        case host
+        case participants
+        case state
+        case trumpSuit
+        case turn
+        case playingCards
+        case currentGame
+        case winningCards
+        case currentBid
+        case bidWinner
+        case activeBidders
+        case friendCards
+        case friendCardOwners
+        case friendCardPlayCount
+        case roundWinner
+        case reshuffleVotes
+        case currentCommunication
+        case createdAt
+    }
 
     init?(dict: [String: Any]) {
         self.host = dict["host"] as? String ?? ""
